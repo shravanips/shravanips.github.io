@@ -1856,4 +1856,21 @@ dialog input {
       font-size: clamp(11px, 3vw, 19px);
     }
   }
+
+/* --------------------------------------------------
+   FRAMES NAVIGATION — CAMERA ICON
+   -------------------------------------------------- */
+
+   .nav a.nav-frames {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  
+  .nav-camera-icon {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    color: inherit;
+  }
   
