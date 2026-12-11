@@ -177,6 +177,122 @@
 
       let currentPhotoIndex = 0;
 
+      // ==========================================
+      // GALLERY VIEW — ALL FRAMES / BY YEAR
+      // ==========================================
+
+      const galleryGrid = document.querySelector(".misc-photo-grid");
+
+      if (galleryGrid) {
+        const photoCards = Array.from(
+          galleryGrid.querySelectorAll(".misc-photo-card")
+        );
+
+        const toolbar = document.createElement("div");
+
+        toolbar.className = "frames-toolbar";
+
+        toolbar.innerHTML = `
+          <div class="frames-view-toggle"
+              role="group"
+              aria-label="Photography gallery view">
+
+            <button type="button"
+                    data-frames-view="all"
+                    aria-pressed="true"
+                    class="active">
+              All Frames
+            </button>
+
+            <button type="button"
+                    data-frames-view="year"
+                    aria-pressed="false">
+              By Year
+            </button>
+
+          </div>
+
+          <span class="frames-sort-label">
+            Newest first ↓
+          </span>
+        `;
+
+        galleryGrid.before(toolbar);
+
+        function setGalleryView(view) {
+          // Remove previously generated year headings.
+          galleryGrid.querySelectorAll(".frames-year-heading")
+            .forEach(heading => heading.remove());
+
+          let previousYear = null;
+
+          photoCards.forEach(card => {
+            const trigger = card.querySelector(".misc-photo-trigger");
+
+            const index = Number(trigger.dataset.galleryIndex);
+
+            const photo = miscPhotos[index];
+
+            const yearValue = String(
+              photo.date || photo.year || ""
+            ).slice(0, 4);
+
+            const year = /^\d{4}$/.test(yearValue)
+              ? yearValue
+              : "Undated";
+
+            if (view === "year" && year !== previousYear) {
+              const heading = document.createElement("h3");
+
+              heading.className = "frames-year-heading";
+              heading.textContent = year;
+
+              galleryGrid.insertBefore(heading, card);
+
+              previousYear = year;
+            }
+          });
+
+          toolbar.querySelectorAll("[data-frames-view]")
+            .forEach(button => {
+              const active = button.dataset.framesView === view;
+
+              button.classList.toggle("active", active);
+
+              button.setAttribute(
+                "aria-pressed",
+                String(active)
+              );
+            });
+
+          try {
+            localStorage.setItem("portfolio-frames-view", view);
+          } catch (error) {
+            console.warn("Unable to save gallery preference:", error);
+          }
+        }
+
+        toolbar.querySelectorAll("[data-frames-view]")
+          .forEach(button => {
+            button.addEventListener("click", () => {
+              setGalleryView(button.dataset.framesView);
+            });
+          });
+
+        // Restore the visitor's previous gallery preference.
+        let savedView = "all";
+
+        try {
+          if (localStorage.getItem("portfolio-frames-view") === "year") {
+            savedView = "year";
+          }
+        } catch (error) {
+          console.warn("Gallery preference unavailable:", error);
+        }
+
+  setGalleryView(savedView);
+}
+
       function showMiscPhoto(index) {
         currentPhotoIndex =
           (index + miscPhotos.length) % miscPhotos.length;
